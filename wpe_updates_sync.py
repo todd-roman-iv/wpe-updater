@@ -302,9 +302,18 @@ def build_sheet_values(
     total_columns = max(column_to_index(account.start_column) + ACCOUNT_BLOCK_WIDTH - 1 for account in config.accounts)
     values: list[list[str | int]] = [["" for _ in range(total_columns)] for _ in range(row_count)]
 
+    statuses_by_environment: dict[str, set[str]] = {}
+    if config.preserve_status and not reset_status:
+        for account_statuses in (existing_statuses or {}).values():
+            for (_, environment), status in account_statuses.items():
+                if status:
+                    statuses_by_environment.setdefault(normalize_key(environment), set()).add(status)
+        conflicts = [env for env, statuses in statuses_by_environment.items() if len(statuses) > 1]
+        if conflicts:
+            raise RuntimeError(f"Conflicting statuses for environments: {', '.join(sorted(conflicts))}")
+
     for account in config.accounts:
         start_idx = column_to_index(account.start_column) - 1
-        statuses = existing_statuses.get(account.name, {}) if existing_statuses else {}
         for row_idx, site in enumerate(rows_by_account.get(account.name, [])[:row_count]):
             status = ""
             update_status = update_status_for_site(
@@ -315,7 +324,8 @@ def build_sheet_values(
             if update_status:
                 status = update_status
             elif config.preserve_status and not reset_status:
-                status = statuses.get((site["site_name"], site["environment_name"]), "")
+                matches = statuses_by_environment.get(normalize_key(site["environment_name"]), set())
+                status = next(iter(matches), "")
             values[row_idx][start_idx : start_idx + ACCOUNT_BLOCK_WIDTH] = [
                 1,
                 site["site_name"],

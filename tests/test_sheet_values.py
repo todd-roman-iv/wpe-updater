@@ -68,6 +68,22 @@ class SheetValueTests(unittest.TestCase):
 
         self.assertEqual(values[0][0:5], [1, "Alpha", "alpha", "Complete", ""])
 
+    def test_preserves_status_when_environment_moves_accounts(self):
+        config = self.config()
+        values = build_sheet_values(
+            config,
+            {"sociusdms2": [{"site_name": "Renamed", "environment_name": "alpha", "php_version": "8.2"}]},
+            existing_statuses={"sociusdms": {("Alpha", "alpha"): "Critical Update Needed"}},
+        )
+        self.assertEqual(values[0][5:10], [1, "Renamed", "alpha", "Critical Update Needed", "8.2"])
+
+    def test_rejects_conflicting_statuses_for_same_environment(self):
+        with self.assertRaisesRegex(RuntimeError, "Conflicting statuses"):
+            build_sheet_values(self.config(), {}, existing_statuses={
+                "sociusdms": {("Alpha", "alpha"): "Update Complete"},
+                "sociusdms2": {("Alpha", "alpha"): "Critical Update Needed"},
+            })
+
     def test_headers_match_quarterly_layout(self):
         headers = build_header_values(self.config())
 

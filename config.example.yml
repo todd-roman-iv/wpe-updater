@@ -13,6 +13,8 @@ accounts:
     start_column: F
   - name: sociusdms3
     start_column: K
+  - name: sociusdms4
+    start_column: P
 
 # Header rows match the quarterly update sheet pattern.
 write_headers: true

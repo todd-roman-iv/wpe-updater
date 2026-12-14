@@ -11,6 +11,7 @@ const WPE_ACCOUNT_BLOCKS = [
   { account: 'sociusdms', startColumn: 1 },
   { account: 'sociusdms2', startColumn: 6 },
   { account: 'sociusdms3', startColumn: 11 },
+  { account: 'sociusdms4', startColumn: 16 },
 ];
 
 function onOpen() {
